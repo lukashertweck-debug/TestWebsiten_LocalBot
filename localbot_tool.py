@@ -267,6 +267,46 @@ REGELN:
         return jsonify({"error": str(e)}), 500
 
 
+# ── Website proxy (bypass X-Frame-Options) ─────────────
+@app.route("/proxy")
+def proxy():
+    from urllib.parse import urljoin, urlparse
+    url = request.args.get("url", "")
+    if not url:
+        return "Missing url parameter", 400
+
+    try:
+        r = http.get(url, timeout=15, headers={
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        }, allow_redirects=True)
+        r.encoding = r.apparent_encoding
+        html = r.text
+        final_url = r.url
+    except Exception as e:
+        return f"<html><body><h2>Website konnte nicht geladen werden</h2><p>{e}</p></body></html>", 502
+
+    # Rewrite relative URLs to absolute so images/CSS/JS load correctly
+    parsed = urlparse(final_url)
+    base = f"{parsed.scheme}://{parsed.netloc}"
+
+    # Inject <base> tag so all relative URLs resolve correctly
+    base_tag = f'<base href="{final_url}">'
+    if "<head>" in html.lower():
+        html = html.replace("<head>", f"<head>{base_tag}", 1)
+        html = html.replace("<HEAD>", f"<HEAD>{base_tag}", 1)
+    else:
+        html = base_tag + html
+
+    # Build response without frame-blocking headers
+    from flask import Response
+    resp = Response(html, content_type="text/html; charset=utf-8")
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    # Explicitly allow framing
+    resp.headers["X-Frame-Options"] = "ALLOWALL"
+    resp.headers["Content-Security-Policy"] = ""
+    return resp
+
+
 # ── Serve widget.js ────────────────────────────────────
 @app.route("/widget.js")
 def serve_widget():
@@ -502,10 +542,10 @@ async function doScrape() {
     let iframe = main.querySelector("iframe");
     if (!iframe) {
       iframe = document.createElement("iframe");
-      iframe.sandbox = "allow-scripts allow-same-origin allow-forms";
+      iframe.style.cssText = "width:100%;height:100%;border:none;background:#fff";
       main.appendChild(iframe);
     }
-    iframe.src = siteUrl;
+    iframe.src = "/proxy?url=" + encodeURIComponent(siteUrl);
 
     // Show chat bubble + reset chat
     $("chatBubble").style.display = "flex";
