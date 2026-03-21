@@ -266,6 +266,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   color:#fff;font-weight:600;cursor:pointer;font-size:15px;
 }
 #chatWindow .ch-bar button:disabled{background:#333}
+
+/* ── Mobile responsive ─────────────────────────────── */
+@media(max-width:600px){
+  /* Topbar: Titel + Button in Zeile 1, Input in Zeile 2 */
+  .topbar{flex-wrap:wrap;padding:8px 12px;gap:6px}
+  .topbar h1{font-size:15px;flex:1}
+  .topbar button{padding:9px 14px;font-size:13px;flex-shrink:0}
+  .topbar input{order:3;flex:1 0 100%;font-size:16px} /* 16px verhindert iOS-Zoom */
+
+  .info-bar{padding:4px 12px;font-size:11px}
+
+  /* Chat-Bubble: ans Viewport geheftet */
+  #chatBubble{position:fixed;bottom:16px;right:16px;width:52px;height:52px;font-size:21px}
+
+  /* Chat-Fenster: Vollbreite Bottom-Sheet */
+  #chatWindow{
+    position:fixed;left:0;right:0;bottom:0;
+    width:100%;border-radius:16px 16px 0 0;
+    border-left:none;border-right:none;border-bottom:none;
+    max-height:75vh;
+  }
+  #chatWindow .ch-msgs{max-height:calc(75vh - 110px)}
+  #chatWindow .ch-bar input{font-size:16px}
+  .msg{max-width:88%;font-size:14px}
+}
 </style>
 </head>
 <body>
