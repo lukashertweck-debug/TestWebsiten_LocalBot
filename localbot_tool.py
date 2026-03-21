@@ -128,6 +128,10 @@ def scrape(url):
 #  API ROUTES
 # ══════════════════════════════════════════════════════
 
+@app.route("/healthz")
+def health():
+    return "ok"
+
 @app.route("/")
 def index():
     return HTML
