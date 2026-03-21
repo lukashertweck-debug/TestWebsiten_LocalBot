@@ -30,3 +30,6 @@ Thumbs.db
 
 # Playwright
 playwright-browsers/
+
+# Bot data (customer content)
+bots/

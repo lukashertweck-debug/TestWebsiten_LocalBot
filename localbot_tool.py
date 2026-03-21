@@ -14,11 +14,16 @@ for pkg, imp in [("flask","flask"), ("requests","requests"), ("beautifulsoup4","
     except ImportError:
         os.system(f"{sys.executable} -m pip install {pkg} --break-system-packages -q 2>/dev/null")
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from bs4 import BeautifulSoup
 import requests as http
 
 app = Flask(__name__)
+app.config["JSONIFY_PRETTYPRINT_REGULAR"] = False
+
+# ── Bot storage (published bots) ──────────────────────
+BOTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bots")
+os.makedirs(BOTS_DIR, exist_ok=True)
 
 # ── Config ─────────────────────────────────────────────
 NVIDIA_KEY = os.environ.get("NVIDIA_API_KEY", "")
@@ -184,6 +189,114 @@ REGELN:
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+# ── Publish a bot (save scraped content) ───────────────
+@app.route("/api/publish", methods=["POST"])
+def api_publish():
+    data = request.json
+    bot_id = re.sub(r"[^a-z0-9-]", "", data.get("bot_id", "").lower().strip())
+    content = data.get("content", "")
+    url = data.get("url", "")
+    greeting = data.get("greeting", "Hallo! Wie kann ich Ihnen helfen?")
+    title = data.get("title", "Chat-Assistent")
+    color = data.get("color", "#7c6aef")
+
+    if not bot_id or not content:
+        return jsonify({"error": "bot_id und content erforderlich"}), 400
+
+    bot_data = {
+        "bot_id": bot_id,
+        "url": url,
+        "content": content,
+        "greeting": greeting,
+        "title": title,
+        "color": color,
+    }
+
+    with open(os.path.join(BOTS_DIR, f"{bot_id}.json"), "w", encoding="utf-8") as f:
+        json.dump(bot_data, f, ensure_ascii=False)
+
+    server = request.host_url.rstrip("/")
+    embed_code = f'<script src="{server}/widget.js" data-bot="{bot_id}" data-server="{server}" data-color="{color}" data-greeting="{greeting}" data-title="{title}"></script>'
+
+    return jsonify({"ok": True, "bot_id": bot_id, "embed_code": embed_code})
+
+
+# ── Widget chat (for embedded widgets) ─────────────────
+@app.route("/api/widget-chat", methods=["POST"])
+def api_widget_chat():
+    data = request.json
+    bot_id = data.get("bot_id", "")
+    messages = data.get("messages", [])
+
+    # Load bot content
+    bot_file = os.path.join(BOTS_DIR, f"{bot_id}.json")
+    if not os.path.exists(bot_file):
+        return jsonify({"error": "Bot nicht gefunden"}), 404
+
+    with open(bot_file, "r", encoding="utf-8") as f:
+        bot = json.load(f)
+
+    system = f"""Du bist ein freundlicher Chatbot-Assistent für die Website {bot.get('url','')}.
+Beantworte Fragen NUR basierend auf diesen Website-Inhalten:
+
+{bot['content']}
+
+REGELN:
+- Antworte in der Sprache des Nutzers.
+- Nur Infos aus den Website-Inhalten nutzen. Nichts erfinden.
+- Kurz und hilfreich antworten (2-3 Sätze).
+- Wenn du etwas nicht weißt: sag es ehrlich."""
+
+    try:
+        r = http.post(NVIDIA_URL, timeout=30, headers={
+            "Authorization": f"Bearer {NVIDIA_KEY}",
+            "Content-Type": "application/json"
+        }, json={
+            "model": MODEL,
+            "messages": [{"role": "system", "content": system}] + messages,
+            "max_tokens": 400,
+            "temperature": 0.7
+        })
+        if r.status_code != 200:
+            return jsonify({"error": f"API Error {r.status_code}"}), 500
+        reply = r.json()["choices"][0]["message"]["content"]
+        return jsonify({"reply": reply})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ── Serve widget.js ────────────────────────────────────
+@app.route("/widget.js")
+def serve_widget():
+    widget_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "widget")
+    resp = send_from_directory(widget_dir, "widget.js")
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Content-Type"] = "application/javascript"
+    return resp
+
+
+# ── CORS for widget API calls ──────────────────────────
+@app.after_request
+def add_cors(response):
+    if request.path.startswith("/api/widget"):
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+    return response
+
+
+# ── List published bots ────────────────────────────────
+@app.route("/api/bots")
+def api_bots():
+    bots = []
+    for f in os.listdir(BOTS_DIR):
+        if f.endswith(".json"):
+            with open(os.path.join(BOTS_DIR, f), "r", encoding="utf-8") as fh:
+                b = json.load(fh)
+                bots.append({"bot_id": b["bot_id"], "url": b.get("url","")})
+    return jsonify(bots)
 
 
 # ══════════════════════════════════════════════════════
@@ -381,7 +494,7 @@ async function doScrape() {
 
     // Show info
     $("info").className = "info-bar show";
-    $("info").innerHTML = '<span class="ok">✓</span> ' + d.pages.length + ' Seiten gescrapt · ' + Math.round(d.chars/1024) + ' KB · Bot bereit';
+    $("info").innerHTML = '<span class="ok">✓</span> ' + d.pages.length + ' Seiten gescrapt · ' + Math.round(d.chars/1024) + ' KB · Bot bereit &nbsp; <button onclick="showPublish()" style="padding:3px 12px;border-radius:6px;border:1px solid #5cb87a;background:transparent;color:#5cb87a;font-size:12px;cursor:pointer">Veröffentlichen</button>';
 
     // Load website in iframe
     const main = $("main");
@@ -442,6 +555,51 @@ async function sendMsg() {
     typing.remove();
     addMsg("b e", "Verbindungsfehler");
   }
+}
+
+// ── Publish ──────────────────────────────────────────
+function showPublish() {
+  const name = prompt("Bot-ID eingeben (z.B. 'caracalla', 'badischer-hof').\nKleinbuchstaben, keine Leerzeichen:");
+  if (!name) return;
+  publishBot(name.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
+}
+
+async function publishBot(botId) {
+  try {
+    const r = await fetch("/api/publish", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        bot_id: botId,
+        content: ctx,
+        url: siteUrl,
+        greeting: "Hallo! Wie kann ich Ihnen helfen?",
+        title: "Chat-Assistent",
+        color: "#7c6aef"
+      })
+    });
+    const d = await r.json();
+    if (d.error) { alert("Fehler: " + d.error); return; }
+
+    // Show embed code
+    const code = d.embed_code;
+    const overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center";
+    overlay.innerHTML = `
+      <div style="background:#111;border-radius:16px;padding:28px;max-width:600px;width:90%;color:#ddd;font-family:system-ui">
+        <h2 style="color:#5cb87a;margin-bottom:12px;font-size:18px">✓ Bot "${botId}" veröffentlicht!</h2>
+        <p style="font-size:13px;color:#888;margin-bottom:16px">Diesen Code in die Kunden-Website einbauen (vor &lt;/body&gt;):</p>
+        <div style="background:#0a0a0a;border:1px solid #222;border-radius:10px;padding:14px;font-family:monospace;font-size:12px;color:#7c6aef;word-break:break-all;line-height:1.6">${code.replace(/</g,"&lt;")}</div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button onclick="navigator.clipboard.writeText(\`${code.replace(/`/g,"\\`")}\`);this.textContent='Kopiert!'" style="padding:8px 20px;border-radius:8px;border:none;background:#7c6aef;color:#fff;font-weight:600;cursor:pointer">Code kopieren</button>
+          <button onclick="this.closest('div[style]').parentElement.remove()" style="padding:8px 20px;border-radius:8px;border:1px solid #333;background:transparent;color:#888;cursor:pointer">Schließen</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.onclick = e => { if(e.target===overlay) overlay.remove(); };
+
+  } catch(e) { alert("Fehler: " + e.message); }
 }
 
 $("url").addEventListener("keydown", e => { if(e.key==="Enter") doScrape(); });
