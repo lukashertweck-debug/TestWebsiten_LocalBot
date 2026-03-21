@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serenity Spa Baden-Baden</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;color:#3a3a3a;background:#faf8f5}
+a{color:#8b6f4e;text-decoration:none}
+
+/* Hero */
+.hero{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1400&q=80') center/cover;height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.hero h1{font-size:52px;letter-spacing:3px;margin-bottom:12px}
+.hero p{font-size:20px;opacity:.9;margin-bottom:30px}
+.hero .btn{padding:14px 36px;border:2px solid #fff;color:#fff;font-size:15px;letter-spacing:2px;text-transform:uppercase;transition:.3s}
+.hero .btn:hover{background:#fff;color:#3a3a3a}
+
+/* Nav */
+nav{background:#2c2420;padding:14px 40px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+nav .logo{color:#d4b896;font-size:20px;font-weight:bold;letter-spacing:2px}
+nav ul{list-style:none;display:flex;gap:28px}
+nav a{color:#ccc;font-size:14px;letter-spacing:1px;text-transform:uppercase;transition:.2s}
+nav a:hover{color:#d4b896}
+
+/* Sections */
+section{padding:80px 40px;max-width:1100px;margin:0 auto}
+h2{font-size:32px;text-align:center;margin-bottom:10px;color:#2c2420}
+.subtitle{text-align:center;color:#8b6f4e;margin-bottom:50px;font-size:16px}
+
+/* Services */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:200px;object-fit:cover}
+.card-body{padding:24px}
+.card-body h3{font-size:20px;margin-bottom:8px;color:#2c2420}
+.card-body p{color:#666;font-size:14px;line-height:1.6;margin-bottom:12px}
+.price{color:#8b6f4e;font-size:18px;font-weight:bold}
+
+/* Prices table */
+.price-table{width:100%;border-collapse:collapse;margin-top:20px}
+.price-table th{background:#2c2420;color:#d4b896;padding:14px 20px;text-align:left;font-size:14px;letter-spacing:1px}
+.price-table td{padding:14px 20px;border-bottom:1px solid #eee;font-size:15px}
+.price-table tr:hover{background:#f5f0eb}
+
+/* Hours */
+.hours-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:500px;margin:0 auto;background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.hours-grid .day{font-weight:bold;color:#2c2420}
+.hours-grid .time{color:#666;text-align:right}
+
+/* Team */
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.member{text-align:center}
+.member img{width:140px;height:140px;border-radius:50%;object-fit:cover;margin-bottom:14px;border:3px solid #d4b896}
+.member h4{color:#2c2420;margin-bottom:4px}
+.member p{color:#888;font-size:13px}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.contact-info{display:flex;flex-direction:column;gap:20px}
+.contact-item{display:flex;gap:14px;align-items:flex-start}
+.contact-item .icon{font-size:22px;width:30px;text-align:center}
+.contact-item p{font-size:15px;line-height:1.6}
+.map{width:100%;height:300px;border-radius:12px;border:1px solid #ddd;background:#e8e0d8;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px}
+
+/* Footer */
+footer{background:#2c2420;color:#999;padding:40px;text-align:center;font-size:13px}
+footer a{color:#d4b896}
+
+/* Impressum */
+.legal{max-width:700px;margin:0 auto;line-height:1.8;font-size:15px}
+.legal h3{margin:20px 0 8px;color:#2c2420}
+
+@media(max-width:768px){
+  .services,.team{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">SERENITY SPA</div>
+  <ul>
+    <li><a href="#services">Angebote</a></li>
+    <li><a href="#prices">Preise</a></li>
+    <li><a href="#hours">Öffnungszeiten</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+    <li><a href="#impressum">Impressum</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>SERENITY SPA</h1>
+  <p>Wellness & Beauty im Herzen von Baden-Baden</p>
+  <a href="#services" class="btn">Unsere Angebote entdecken</a>
+</div>
+
+<section id="services">
+  <h2>Unsere Angebote</h2>
+  <p class="subtitle">Entspannung für Körper, Geist und Seele</p>
+  <div class="services">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=600&q=80" alt="Massage">
+      <div class="card-body">
+        <h3>Klassische Massage</h3>
+        <p>Ganzkörper-Massage mit hochwertigen ätherischen Ölen. Löst Verspannungen und fördert die Durchblutung. 50 oder 80 Minuten verfügbar.</p>
+        <span class="price">ab 79€</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600&q=80" alt="Facial">
+      <div class="card-body">
+        <h3>Luxus-Gesichtsbehandlung</h3>
+        <p>Premium-Facial mit Hyaluronsäure und Kollagen. Tiefenreinigung, Peeling, Maske und Abschlusspflege. Für strahlende Haut.</p>
+        <span class="price">ab 119€</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1540555700478-4be289fbec6d?w=600&q=80" alt="Hot Stone">
+      <div class="card-body">
+        <h3>Hot Stone Therapie</h3>
+        <p>Warme Basaltsteine auf den Energiepunkten des Körpers. Tiefenentspannung und Harmonisierung des Energieflusses.</p>
+        <span class="price">ab 99€</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80" alt="Sauna">
+      <div class="card-body">
+        <h3>Sauna & Dampfbad</h3>
+        <p>Finnische Sauna (90°C), Bio-Sauna (60°C) und Dampfbad. Inklusive Erlebnisduschen und Ruhebereich mit Tee-Lounge.</p>
+        <span class="price">ab 35€</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=600&q=80" alt="Yoga">
+      <div class="card-body">
+        <h3>Yoga & Meditation</h3>
+        <p>Tägliche Yoga-Kurse für Anfänger und Fortgeschrittene. Hatha, Vinyasa und Yin Yoga. Meditation jeden Samstag um 10 Uhr.</p>
+        <span class="price">ab 25€ / Stunde</span>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&q=80" alt="Paket">
+      <div class="card-body">
+        <h3>Serenity Deluxe Paket</h3>
+        <p>Unser Bestseller: 80min Massage + Gesichtsbehandlung + Sauna + Tee-Zeremonie. Der perfekte Tag für sich selbst.</p>
+        <span class="price">249€ (statt 298€)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prices" style="background:#f0ebe4;margin:0;max-width:100%;padding:80px 40px">
+  <div style="max-width:800px;margin:0 auto">
+    <h2>Preisliste</h2>
+    <p class="subtitle">Alle Preise inkl. MwSt.</p>
+    <table class="price-table">
+      <thead>
+        <tr><th>Behandlung</th><th>Dauer</th><th>Preis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Klassische Massage</td><td>50 Min</td><td>79€</td></tr>
+        <tr><td>Klassische Massage</td><td>80 Min</td><td>109€</td></tr>
+        <tr><td>Hot Stone Therapie</td><td>60 Min</td><td>99€</td></tr>
+        <tr><td>Hot Stone Therapie</td><td>90 Min</td><td>139€</td></tr>
+        <tr><td>Luxus-Gesichtsbehandlung</td><td>60 Min</td><td>119€</td></tr>
+        <tr><td>Anti-Aging Facial</td><td>75 Min</td><td>149€</td></tr>
+        <tr><td>Rücken-Express-Massage</td><td>25 Min</td><td>45€</td></tr>
+        <tr><td>Fußreflexzonenmassage</td><td>40 Min</td><td>59€</td></tr>
+        <tr><td>Aromatherapie-Massage</td><td>60 Min</td><td>89€</td></tr>
+        <tr><td>Sauna & Dampfbad (Tageskarte)</td><td>ganztägig</td><td>35€</td></tr>
+        <tr><td>Yoga Einzelstunde</td><td>60 Min</td><td>25€</td></tr>
+        <tr><td>Yoga 10er-Karte</td><td>10x 60 Min</td><td>199€</td></tr>
+        <tr><td>Serenity Deluxe Paket</td><td>ca. 4 Std</td><td>249€</td></tr>
+        <tr><td>Paar-Massage (zu zweit)</td><td>60 Min</td><td>169€</td></tr>
+        <tr><td>Geschenkgutschein</td><td>–</td><td>ab 25€</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="hours">
+  <h2>Öffnungszeiten</h2>
+  <p class="subtitle">Wir freuen uns auf Ihren Besuch</p>
+  <div class="hours-grid">
+    <div class="day">Montag – Freitag</div><div class="time">09:00 – 21:00 Uhr</div>
+    <div class="day">Samstag</div><div class="time">09:00 – 22:00 Uhr</div>
+    <div class="day">Sonntag & Feiertage</div><div class="time">10:00 – 20:00 Uhr</div>
+    <div class="day">Heiligabend (24.12.)</div><div class="time">09:00 – 14:00 Uhr</div>
+    <div class="day">Silvester (31.12.)</div><div class="time">09:00 – 18:00 Uhr</div>
+    <div class="day">Neujahr (01.01.)</div><div class="time">12:00 – 20:00 Uhr</div>
+  </div>
+  <p style="text-align:center;color:#888;font-size:13px;margin-top:20px">Letzter Einlass 1 Stunde vor Schließung. Termine nach Vereinbarung auch außerhalb der Öffnungszeiten möglich.</p>
+</section>
+
+<section id="team" style="background:#f0ebe4;margin:0;max-width:100%;padding:80px 40px">
+  <div style="max-width:1100px;margin:0 auto">
+    <h2>Unser Team</h2>
+    <p class="subtitle">Erfahrene Therapeuten für Ihr Wohlbefinden</p>
+    <div class="team">
+      <div class="member">
+        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&q=80" alt="Dr. Elena Winterberg">
+        <h4>Dr. Elena Winterberg</h4>
+        <p>Gründerin & Spa-Direktorin<br>15 Jahre Erfahrung in Wellness & Ayurveda</p>
+      </div>
+      <div class="member">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt="Marco Bellini">
+        <h4>Marco Bellini</h4>
+        <p>Chefmasseur<br>Spezialist für Hot Stone & Tiefengewebsmassage</p>
+      </div>
+      <div class="member">
+        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&q=80" alt="Sophie Laurent">
+        <h4>Sophie Laurent</h4>
+        <p>Kosmetikerin & Yoga-Lehrerin<br>Zertifizierte Hatha & Vinyasa Trainerin</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Kontakt</h2>
+  <p class="subtitle">Wir beraten Sie gerne</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="icon">📍</div>
+        <div>
+          <p><strong>Serenity Spa Baden-Baden</strong><br>
+          Lichtentaler Allee 42<br>
+          76530 Baden-Baden<br>
+          Deutschland</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="icon">📞</div>
+        <p><a href="tel:+497221987654">+49 (0) 7221 – 987 654</a></p>
+      </div>
+      <div class="contact-item">
+        <div class="icon">📧</div>
+        <p><a href="mailto:info@serenity-spa-baden.de">info@serenity-spa-baden.de</a></p>
+      </div>
+      <div class="contact-item">
+        <div class="icon">🌐</div>
+        <p><a href="#">www.serenity-spa-baden.de</a></p>
+      </div>
+      <div class="contact-item">
+        <div class="icon">🅿️</div>
+        <p>Kostenlose Parkplätze direkt am Haus (20 Stellplätze).<br>Tiefgarage Augustaplatz 3 Min. Fußweg.</p>
+      </div>
+    </div>
+    <div class="map">🗺️ Karte – Lichtentaler Allee 42, 76530 Baden-Baden</div>
+  </div>
+</section>
+
+<section id="impressum" style="background:#f0ebe4;margin:0;max-width:100%;padding:80px 40px">
+  <div class="legal">
+    <h2>Impressum</h2>
+    <p class="subtitle">Angaben gemäß § 5 TMG</p>
+
+    <h3>Betreiber</h3>
+    <p>Serenity Spa Baden-Baden GmbH<br>
+    Lichtentaler Allee 42<br>
+    76530 Baden-Baden</p>
+
+    <h3>Vertreten durch</h3>
+    <p>Geschäftsführerin: Dr. Elena Winterberg</p>
+
+    <h3>Kontakt</h3>
+    <p>Telefon: +49 (0) 7221 – 987 654<br>
+    E-Mail: info@serenity-spa-baden.de</p>
+
+    <h3>Registereintrag</h3>
+    <p>Handelsregister: Amtsgericht Mannheim<br>
+    Registernummer: HRB 734521</p>
+
+    <h3>Umsatzsteuer-ID</h3>
+    <p>Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br>
+    DE 312 456 789</p>
+
+    <h3>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h3>
+    <p>Dr. Elena Winterberg<br>
+    Lichtentaler Allee 42<br>
+    76530 Baden-Baden</p>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 Serenity Spa Baden-Baden GmbH · <a href="#impressum">Impressum</a> · <a href="#">Datenschutz</a> · <a href="#">AGB</a></p>
+  <p style="margin-top:8px">Lichtentaler Allee 42 · 76530 Baden-Baden · Tel: +49 7221 987654 · info@serenity-spa-baden.de</p>
+</footer>
+
+<script src="https://localbot.onrender.com/widget.js" data-bot="serenity-spa" data-server="https://localbot.onrender.com" data-color="#8b6f4e" data-greeting="Willkommen im Serenity Spa! Wie kann ich Ihnen helfen?" data-title="Serenity Spa"></script>
+</body>
+</html>
