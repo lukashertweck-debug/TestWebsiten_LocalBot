@@ -14,12 +14,29 @@ for pkg, imp in [("flask","flask"), ("requests","requests"), ("beautifulsoup4","
     except ImportError:
         os.system(f"{sys.executable} -m pip install {pkg} --break-system-packages -q 2>/dev/null")
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, session, redirect, url_for, Response
 from bs4 import BeautifulSoup
 import requests as http
 
 app = Flask(__name__)
 app.config["JSONIFY_PRETTYPRINT_REGULAR"] = False
+app.secret_key = os.environ.get("FLASK_SECRET", "localbot-dev-secret-change-me")
+
+# ── Auth ──────────────────────────────────────────────
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+
+def is_logged_in():
+    return session.get("admin") == True
+
+def admin_required(f):
+    """Decorator: redirect to coming-soon page if not logged in."""
+    from functools import wraps
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if not is_logged_in():
+            return redirect("/coming-soon")
+        return f(*args, **kwargs)
+    return decorated
 
 # ── Bot storage (published bots) ──────────────────────
 BOTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bots")
@@ -137,11 +154,110 @@ def scrape(url):
 def health():
     return "ok"
 
+
+# ── Coming Soon + Login ───────────────────────────────
+COMING_SOON_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalBot</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0b0b0f;color:#ddd;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+h1{font-size:clamp(32px,6vw,52px);margin-bottom:8px;color:#fff}
+h1 b{color:#7c6aef}
+.tagline{font-size:clamp(16px,3vw,22px);color:#888;margin-bottom:40px;max-width:500px;line-height:1.6}
+.badge{display:inline-block;padding:8px 24px;border-radius:50px;border:1px solid #7c6aef44;background:#7c6aef11;color:#7c6aef;font-size:14px;font-weight:600;letter-spacing:1px;margin-bottom:30px}
+.login-link{color:#555;font-size:13px;text-decoration:none;border-bottom:1px dashed #333;transition:color .2s}
+.login-link:hover{color:#7c6aef}
+.dots{display:flex;gap:8px;margin-bottom:30px}
+.dots span{width:10px;height:10px;border-radius:50%;background:#7c6aef;opacity:.3;animation:pulse 1.5s infinite}
+.dots span:nth-child(2){animation-delay:.3s}
+.dots span:nth-child(3){animation-delay:.6s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+</style>
+</head>
+<body>
+<h1>Local<b>Bot</b></h1>
+<p class="tagline">AI-powered chatbots for local businesses. We're building something great.</p>
+<div class="dots"><span></span><span></span><span></span></div>
+<div class="badge">COMING SOON</div>
+<br><br>
+<a href="/login" class="login-link">Admin</a>
+</body>
+</html>"""
+
+LOGIN_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalBot – Login</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0b0b0f;color:#ddd;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#111;border:1px solid #1a1a24;border-radius:16px;padding:36px;width:100%;max-width:380px;text-align:center}
+h2{font-size:20px;color:#fff;margin-bottom:6px}
+h2 b{color:#7c6aef}
+.sub{color:#666;font-size:13px;margin-bottom:24px}
+input{width:100%;padding:12px 16px;border-radius:10px;border:1px solid #222;background:#0a0a0a;color:#fff;font-size:15px;outline:none;margin-bottom:14px}
+input:focus{border-color:#7c6aef}
+button{width:100%;padding:12px;border-radius:10px;border:none;background:#7c6aef;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{background:#6b5ce7}
+.err{color:#f88;font-size:13px;margin-bottom:12px}
+a{color:#555;font-size:12px;text-decoration:none;display:inline-block;margin-top:16px}
+a:hover{color:#7c6aef}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>Local<b>Bot</b></h2>
+<p class="sub">Admin Login</p>
+%%ERROR%%
+<form method="POST" action="/login">
+<input type="password" name="password" placeholder="Password" autofocus required>
+<button type="submit">Login</button>
+</form>
+<a href="/coming-soon">&larr; Back</a>
+</div>
+</body>
+</html>"""
+
+
+@app.route("/coming-soon")
+def coming_soon():
+    if is_logged_in():
+        return redirect("/")
+    return COMING_SOON_HTML
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if is_logged_in():
+        return redirect("/")
+    if request.method == "POST":
+        pw = request.form.get("password", "")
+        if ADMIN_PASSWORD and pw == ADMIN_PASSWORD:
+            session["admin"] = True
+            return redirect("/")
+        return LOGIN_HTML.replace("%%ERROR%%", '<p class="err">Wrong password</p>')
+    return LOGIN_HTML.replace("%%ERROR%%", "")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/coming-soon")
+
+
 @app.route("/")
+@admin_required
 def index():
     return HTML
 
 @app.route("/api/scrape", methods=["POST"])
+@admin_required
 def api_scrape():
     url = request.json.get("url", "").strip()
     if not url:
@@ -154,6 +270,7 @@ def api_scrape():
     return jsonify({"content": content, "pages": pages, "chars": len(content)})
 
 @app.route("/api/chat", methods=["POST"])
+@admin_required
 def api_chat():
     data = request.json
     website_content = data.get("context", "")
@@ -193,6 +310,7 @@ REGELN:
 
 # ── Publish a bot (save scraped content) ───────────────
 @app.route("/api/publish", methods=["POST"])
+@admin_required
 def api_publish():
     data = request.json
     bot_id = re.sub(r"[^a-z0-9-]", "", data.get("bot_id", "").lower().strip())
@@ -269,6 +387,7 @@ REGELN:
 
 # ── Website proxy (bypass X-Frame-Options) ─────────────
 @app.route("/proxy")
+@admin_required
 def proxy():
     from urllib.parse import urljoin, urlparse
     url = request.args.get("url", "")
@@ -305,6 +424,7 @@ def proxy():
     resp.headers["X-Frame-Options"] = "ALLOWALL"
     resp.headers["Content-Security-Policy"] = ""
     return resp
+
 
 
 # ── Serve widget.js ────────────────────────────────────

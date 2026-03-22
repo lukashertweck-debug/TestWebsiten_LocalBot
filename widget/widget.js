@@ -6,18 +6,22 @@
   const COLOR = script.getAttribute("data-color") || "#7c6aef";
   const GREETING = script.getAttribute("data-greeting") || "Hallo! Wie kann ich Ihnen helfen?";
   const TITLE = script.getAttribute("data-title") || "Chat-Assistent";
+  const LOGO = script.getAttribute("data-logo") || "";
+  const POSITION = script.getAttribute("data-position") || "right"; // "right" or "left"
 
   if (!BOT_ID) { console.error("LocalBot: data-bot attribute missing"); return; }
 
   // ── Inject CSS ──────────────────────────────────────
   const style = document.createElement("style");
   style.textContent = `
-    #lb-bubble{position:fixed;bottom:24px;right:24px;width:60px;height:60px;border-radius:50%;background:${COLOR};display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:999999;box-shadow:0 4px 20px ${COLOR}66;font-size:26px;transition:transform .2s;border:none;color:#fff}
+    #lb-bubble{position:fixed;bottom:24px;${POSITION}:24px;width:60px;height:60px;border-radius:50%;background:${COLOR};display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:999999;box-shadow:0 4px 20px ${COLOR}66;font-size:26px;transition:transform .2s;border:none;color:#fff;overflow:hidden}
     #lb-bubble:hover{transform:scale(1.1)}
-    #lb-window{position:fixed;bottom:96px;right:24px;width:380px;max-height:500px;background:#fff;border-radius:16px;display:none;flex-direction:column;overflow:hidden;z-index:999999;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    #lb-bubble img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+    #lb-window{position:fixed;bottom:96px;${POSITION}:24px;width:380px;max-height:500px;background:#fff;border-radius:16px;display:none;flex-direction:column;overflow:hidden;z-index:999999;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
     #lb-window.lb-open{display:flex}
     #lb-head{padding:14px 16px;background:${COLOR};color:#fff;display:flex;align-items:center;justify-content:space-between}
-    #lb-head span{font-weight:600;font-size:15px}
+    #lb-head .lb-title{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+    #lb-head .lb-title img{width:28px;height:28px;border-radius:50%;object-fit:cover}
     #lb-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;opacity:.8}
     #lb-close:hover{opacity:1}
     #lb-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:250px;max-height:350px;background:#f9f9fb}
@@ -33,7 +37,7 @@
     @media(max-width:500px){
       #lb-window{left:8px;right:8px;bottom:80px;width:auto;max-height:70vh;border-radius:16px 16px 0 0}
       #lb-msgs{max-height:calc(70vh - 110px)}
-      #lb-bubble{bottom:16px;right:16px;width:54px;height:54px;font-size:23px}
+      #lb-bubble{bottom:16px;${POSITION}:16px;width:54px;height:54px;font-size:23px}
     }
   `;
   document.head.appendChild(style);
@@ -41,9 +45,9 @@
   // ── Inject HTML ─────────────────────────────────────
   const wrap = document.createElement("div");
   wrap.innerHTML = `
-    <button id="lb-bubble">💬</button>
+    <button id="lb-bubble">${LOGO ? `<img src="${LOGO}" alt="">` : "💬"}</button>
     <div id="lb-window">
-      <div id="lb-head"><span>${TITLE}</span><button id="lb-close">&times;</button></div>
+      <div id="lb-head"><div class="lb-title">${LOGO ? `<img src="${LOGO}" alt="">` : ""}${TITLE}</div><button id="lb-close">&times;</button></div>
       <div id="lb-msgs"><div class="lb-m lb-b">${GREETING}</div></div>
       <div id="lb-bar">
         <input id="lb-input" type="text" placeholder="Frage stellen...">
